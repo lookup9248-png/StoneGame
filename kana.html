@@ -115,6 +115,11 @@ h2 span{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
 .tile{font-family:var(--jp);font-size:30px;width:58px;height:58px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink)}
 .tile.empty{border-style:dashed;border-color:var(--line);box-shadow:none;background:none;cursor:default}
 .tile.used{visibility:hidden}
+.tile.wide{width:auto;min-width:58px;padding:0 12px;font-size:21px}
+.big.sent{font-size:34px}
+.ch.sm{font-size:16px;font-weight:600}
+.big .spk{font:700 20px var(--ui);padding:10px 22px;background:#fff}
+.goal{color:var(--green);font-weight:700}
 /* rain */
 .rain{position:relative;height:56vh;min-height:340px;background:linear-gradient(#e9eef6,#f6f1e4);border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;margin:8px 0 12px}
 .ground{position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--red)}
@@ -236,6 +241,44 @@ const WSRC={
  '형용사':['おおきい|大きい|크다','ちいさい|小さい|작다','あたらしい|新しい|새롭다','ふるい|古い|오래되다','たかい|高い|높다·비싸다','やすい|安い|싸다','おいしい|美味しい|맛있다','あつい|暑い|덥다','さむい|寒い|춥다','たのしい|楽しい|즐겁다','かわいい|可愛い|귀엽다','いい||좋다','わるい|悪い|나쁘다','むずかしい|難しい|어렵다','すき|好き|좋아함','きれい||예쁨·깨끗함'],
  '외래어':['アイス||아이스크림','バス||버스','タクシー||택시','ジュース||주스','ゲーム||게임','アニメ||애니메이션','パソコン||컴퓨터 (PC)','メール||메일','ニュース||뉴스','レストラン||레스토랑','スーパー||슈퍼마켓','チョコレート||초콜릿','サッカー||축구','ピアノ||피아노','カレー||카레','シャツ||셔츠'],
 };
+const WADD={
+ '숫자':['まん|万|숫자 10000','ひとつ|一つ|한 개','ふたつ|二つ|두 개','みっつ|三つ|세 개'],
+ '사람':['おじいさん||할아버지','おばあさん||할머니','おっと|夫|남편','つま|妻|아내','むすこ|息子|아들','むすめ|娘|딸','あかちゃん|赤ちゃん|아기','かれ|彼|그·남자친구','かのじょ|彼女|그녀·여자친구','おとこ|男|남자','おんな|女|여자','なまえ|名前|이름'],
+ '직업':['いしゃ|医者|의사','かいしゃいん|会社員|회사원','けいさつ|警察|경찰','てんいん|店員|점원','かしゅ|歌手|가수','りょうりにん|料理人|요리사','うんてんしゅ|運転手|운전기사','しゃちょう|社長|사장','かんごし|看護師|간호사','おきゃくさん|お客さん|손님','せんぱい|先輩|선배'],
+ '몸':['あたま|頭|머리','かお|顔|얼굴','め|目|눈 (신체)','みみ|耳|귀','くち|口|입','は|歯|이 (치아)','て|手|손','あし|足|발·다리','おなか||배 (신체)','せなか|背中|등','かみ|髪|머리카락','からだ|体|몸','こえ|声|목소리','こころ|心|마음','ゆび|指|손가락','くび|首|목'],
+ '색':['あか|赤|빨강','あお|青|파랑','しろ|白|하양','くろ|黒|검정','きいろ|黄色|노랑','みどり|緑|초록','ちゃいろ|茶色|갈색','ピンク||분홍','いろ|色|색'],
+ '날씨·계절':['はる|春|봄','なつ|夏|여름','あき|秋|가을','ふゆ|冬|겨울','てんき|天気|날씨','はれ|晴れ|맑음','くもり|曇り|흐림','たいふう|台風|태풍','かみなり|雷|천둥·번개','じしん|地震|지진','きせつ|季節|계절','くも|雲|구름'],
+ '요일':['げつようび|月曜日|월요일','かようび|火曜日|화요일','すいようび|水曜日|수요일','もくようび|木曜日|목요일','きんようび|金曜日|금요일','どようび|土曜日|토요일','にちようび|日曜日|일요일','しゅうまつ|週末|주말','こんしゅう|今週|이번 주','らいしゅう|来週|다음 주','せんしゅう|先週|지난주','やすみ|休み|휴일·쉬는 날','たんじょうび|誕生日|생일'],
+ '시간':['ごぜん|午前|오전','ごご|午後|오후','ゆうがた|夕方|저녁 무렵','らいねん|来年|내년','きょねん|去年|작년','こんばん|今晩|오늘 밤','あとで|後で|나중에','いつも||항상','ときどき|時々|가끔','もうすぐ||이제 곧'],
+ '옷':['ふく|服|옷','ぼうし|帽子|모자','めがね|眼鏡|안경','ズボン||바지','スカート||치마','くつした|靴下|양말','うわぎ|上着|겉옷','てぶくろ|手袋|장갑','ゆびわ|指輪|반지','さいふ|財布|지갑','ネクタイ||넥타이','コート||코트'],
+ '집':['へや|部屋|방','まど|窓|창문','ドア||문','だいどころ|台所|부엌','おふろ|お風呂|목욕·욕실','ベッド||침대','れいぞうこ|冷蔵庫|냉장고','せんたくき|洗濯機|세탁기','かいだん|階段|계단','にわ|庭|마당·정원','かべ|壁|벽','でんき|電気|전기·전등','エアコン||에어컨','ごみ||쓰레기'],
+ '교통·여행':['ひこうき|飛行機|비행기','ふね|船|배 (탈것)','じてんしゃ|自転車|자전거','ちかてつ|地下鉄|지하철','しんかんせん|新幹線|신칸센','くうこう|空港|공항','きっぷ|切符|표 (승차권)','ちず|地図|지도','りょこう|旅行|여행','にもつ|荷物|짐','みち|道|길','はし|橋|다리 (건너는)','でぐち|出口|출구','いりぐち|入口|입구','パスポート||여권','おみやげ|お土産|기념품','よやく|予約|예약','しんごう|信号|신호등'],
+ '학교·일':['べんきょう|勉強|공부','しゅくだい|宿題|숙제','しけん|試験|시험','きょうしつ|教室|교실','じゅぎょう|授業|수업','えんぴつ|鉛筆|연필','ノート||노트','じしょ|辞書|사전','かんじ|漢字|한자','にほんご|日本語|일본어','えいご|英語|영어','かんこくご|韓国語|한국어','しごと|仕事|일·직업','かいぎ|会議|회의','しつもん|質問|질문','こたえ|答え|답','いみ|意味|의미','ことば|言葉|말·단어'],
+ '취미':['えいが|映画|영화','おんがく|音楽|음악','うた|歌|노래','しゃしん|写真|사진','え|絵|그림','スポーツ||스포츠','やきゅう|野球|야구','すいえい|水泳|수영','りょうり|料理|요리','かいもの|買い物|쇼핑','さんぽ|散歩|산책','しゅみ|趣味|취미','まんが|漫画|만화','テニス||테니스','ギター||기타 (악기)','ダンス||춤'],
+ '음식':['しお|塩|소금','さとう|砂糖|설탕','しょうゆ|醤油|간장','みそしる|味噌汁|된장국','うどん||우동','そば||메밀국수','てんぷら|天ぷら|튀김 (덴푸라)','やきにく|焼肉|고기구이 (야키니쿠)','おにぎり||주먹밥','べんとう|弁当|도시락','おかし|お菓子|과자','あさごはん|朝ご飯|아침밥','ひるごはん|昼ご飯|점심밥','ばんごはん|晩ご飯|저녁밥','みかん||귤','いちご||딸기','バナナ||바나나','トマト||토마토','サラダ||샐러드','ワイン||와인','おさけ|お酒|술','おはし|お箸|젓가락','スプーン||숟가락','ハンバーガー||햄버거','ピザ||피자','コーラ||콜라'],
+ '동물':['ねずみ||쥐','とら|虎|호랑이','ライオン||사자','きつね|狐|여우','へび|蛇|뱀','ひつじ|羊|양','にわとり|鶏|닭','かめ|亀|거북이','ペンギン||펭귄','パンダ||판다'],
+ '위치·방향':['うえ|上|위','した|下|아래','なか|中|안·속','そと|外|밖','まえ|前|앞','うしろ|後ろ|뒤','みぎ|右|오른쪽','ひだり|左|왼쪽','となり|隣|옆·이웃','ちかく|近く|근처','ここ||여기','そこ||거기','あそこ||저기','どこ||어디','きた|北|북쪽','みなみ|南|남쪽','ひがし|東|동쪽','にし|西|서쪽'],
+ '질문·지시':['これ||이것','それ||그것','あれ||저것','どれ||어느 것','なに|何|무엇','だれ|誰|누구','いつ||언제','どうして||왜','いくら||얼마 (가격)','いくつ||몇 개','どう||어떻게'],
+ '동사':['かえる|帰る|돌아가다','はいる|入る|들어가다','でる|出る|나가다·나오다','のる|乗る|타다','おりる|降りる|내리다','まつ|待つ|기다리다','もつ|持つ|들다·가지다','つかう|使う|사용하다','つくる|作る|만들다','あらう|洗う|씻다','およぐ|泳ぐ|헤엄치다','あそぶ|遊ぶ|놀다','はたらく|働く|일하다','やすむ|休む|쉬다','おしえる|教える|가르치다','ならう|習う|배우다','おぼえる|覚える|외우다·기억하다','わすれる|忘れる|잊다','あける|開ける|열다','しめる|閉める|닫다','はじまる|始まる|시작되다','おわる|終わる|끝나다','すわる|座る|앉다','たつ|立つ|서다','うたう|歌う|노래하다','はしる|走る|달리다','おくる|送る|보내다','もらう||받다','あげる||주다','ある||있다 (사물)','いる||있다 (사람·동물)','すむ|住む|살다 (거주)','しる|知る|알다 (정보를)','おもう|思う|생각하다'],
+ '형용사':['ながい|長い|길다','みじかい|短い|짧다','はやい|速い|빠르다','おそい|遅い|느리다·늦다','ちかい|近い|가깝다','とおい|遠い|멀다','つよい|強い|강하다','よわい|弱い|약하다','おもい|重い|무겁다','かるい|軽い|가볍다','あかるい|明るい|밝다','くらい|暗い|어둡다','あたたかい|暖かい|따뜻하다','すずしい|涼しい|시원하다','つめたい|冷たい|차갑다','いそがしい|忙しい|바쁘다','やさしい|優しい|상냥하다','こわい|怖い|무섭다','うれしい|嬉しい|기쁘다','かなしい|悲しい|슬프다','おもしろい|面白い|재미있다','つまらない||재미없다','あまい|甘い|달다','からい|辛い|맵다','いたい|痛い|아프다','ねむい|眠い|졸리다','げんき|元気|건강함·활기참','しずか|静か|조용함','にぎやか||번화함·떠들썩함','べんり|便利|편리함','ゆうめい|有名|유명함','たいへん|大変|힘듦·큰일','だいじょうぶ|大丈夫|괜찮음','きらい|嫌い|싫어함','じょうず|上手|잘함','へた|下手|서투름','ひま|暇|한가함'],
+ '부사·접속':['とても||매우','すこし|少し|조금','たくさん||많이','ちょっと||잠깐·좀','もう||이미·벌써','まだ||아직','ぜんぶ|全部|전부','いっしょに|一緒に|함께','ゆっくり||천천히','すぐ||곧·바로','また||또','たぶん||아마','ほんとうに|本当に|정말로','もちろん||물론','でも||하지만','そして||그리고','だから||그래서','ぜんぜん|全然|전혀','よく||자주·잘'],
+ '외래어':['テスト||테스트','エレベーター||엘리베이터','コップ||컵','ナイフ||나이프','テーブル||테이블','ペン||펜','プレゼント||선물','アルバイト||아르바이트','インターネット||인터넷','ボタン||버튼·단추','シャワー||샤워','タオル||수건','マスク||마스크','デパート||백화점','アパート||아파트 (공동주택)','ロボット||로봇','クラス||반·클래스','ドラマ||드라마','スキー||스키'],
+};
+for(const k in WADD)WSRC[k]=(WSRC[k]||[]).concat(WADD[k]);
+/* 문장: 덩어리는 / 로 나누고, 조사 앞에 = 표시 */
+const SSRC={
+ '기본 문형':['わたし=は/がくせいです|저는 학생입니다','これ=は/ほんです|이것은 책입니다','それ=は/なんですか|그것은 무엇입니까?','あのひと=は/せんせいです|저 사람은 선생님입니다','わたし=の なまえ=は/たなかです|제 이름은 다나카입니다','これ=は/わたし=の かばんです|이것은 제 가방입니다','トイレ=は/どこですか|화장실은 어디입니까?','きょう=は/げつようびです|오늘은 월요일입니다','わたし=は/かんこくじんです|저는 한국인입니다','ここ=は/えきです|여기는 역입니다','これ=は/いくらですか|이것은 얼마입니까?','わたし=も/がくせいです|저도 학생입니다','かれ=は/いしゃじゃ ありません|그는 의사가 아닙니다','いま/なんじですか|지금 몇 시입니까?','あした=は/やすみです|내일은 휴일입니다'],
+ '동작':['わたし=は/パン=を/たべます|저는 빵을 먹습니다','まいにち/みず=を/のみます|매일 물을 마십니다','あした/がっこう=に/いきます|내일 학교에 갑니다','ともだち=と/えいが=を/みます|친구와 영화를 봅니다','としょかん=で/ほん=を/よみます|도서관에서 책을 읽습니다','うち=で/にほんご=を/べんきょうします|집에서 일본어를 공부합니다','しちじ=に/おきます|7시에 일어납니다','でんしゃ=で/かいしゃ=に/いきます|전철로 회사에 갑니다','きのう/ともだち=に/あいました|어제 친구를 만났습니다','スーパー=で/やさい=を/かいました|슈퍼에서 채소를 샀습니다','なに=を/たべますか|무엇을 먹습니까?','どこ=に/いきますか|어디에 갑니까?','にほん=に/いきたいです|일본에 가고 싶습니다','コーヒー=を/のみませんか|커피를 마시지 않겠습니까?','いっしょに/いきましょう|같이 갑시다','バス=に/のります|버스를 탑니다','おんがく=を/ききます|음악을 듣습니다','てがみ=を/かきます|편지를 씁니다','よる/じゅうじ=に/ねます|밤 10시에 잡니다','くじ=から/ごじ=まで/はたらきます|9시부터 5시까지 일합니다','きのう=は/なに=も/たべませんでした|어제는 아무것도 먹지 않았습니다','しゅうまつ=に/えいが=を/みました|주말에 영화를 봤습니다'],
+ '상태·존재':['つくえ=の うえ=に/ほん=が/あります|책상 위에 책이 있습니다','へや=に/ねこ=が/います|방에 고양이가 있습니다','この ラーメン=は/おいしいです|이 라멘은 맛있습니다','きょう=は/あついです|오늘은 덥습니다','にほんご=は/むずかしくないです|일본어는 어렵지 않습니다','この ほん=は/おもしろいです|이 책은 재미있습니다','わたし=は/ねこ=が/すきです|저는 고양이를 좋아합니다','えき=は/ここ=から/とおいですか|역은 여기에서 멉니까?','あたま=が/いたいです|머리가 아픕니다','じかん=が/ありません|시간이 없습니다','きょう=は/てんき=が/いいです|오늘은 날씨가 좋습니다','この まち=は/しずかです|이 동네는 조용합니다','おかね=が/ほしいです|돈을 갖고 싶습니다','にほんご=が/すこし/わかります|일본어를 조금 압니다','きのう=は/さむかったです|어제는 추웠습니다','りょこう=は/たのしかったです|여행은 즐거웠습니다'],
+ '회화':['おげんきですか|잘 지내세요?','はじめまして|처음 뵙겠습니다','よろしく/おねがいします|잘 부탁합니다','どうも/ありがとうございます|대단히 감사합니다','どういたしまして|천만에요','おなまえ=は/なんですか|성함이 무엇입니까?','もういちど/おねがいします|한 번 더 부탁합니다','ゆっくり/はなしてください|천천히 말해 주세요','ちょっと/まってください|잠깐 기다려 주세요','わかりました|알겠습니다','わかりません|모르겠습니다','だいじょうぶですか|괜찮으세요?','おつかれさまでした|수고하셨습니다','いってきます|다녀오겠습니다','ただいま|다녀왔습니다','おかえりなさい|잘 다녀왔어요? (맞이하는 말)','ごちそうさまでした|잘 먹었습니다','おひさしぶりです|오랜만입니다','また/あした|내일 또 봐요','がんばってください|힘내세요'],
+ '여행·가게':['これ=を/ください|이것을 주세요','みず=を/ください|물을 주세요','メニュー=を/みせてください|메뉴를 보여 주세요','おかいけい=を/おねがいします|계산 부탁합니다','えき=は/どこですか|역은 어디입니까?','この でんしゃ=は/とうきょう=に/いきますか|이 전철은 도쿄에 갑니까?','くうこう=まで/おねがいします|공항까지 부탁합니다','しゃしん=を/とっても いいですか|사진을 찍어도 됩니까?','カード=で/はらえますか|카드로 낼 수 있습니까?','にほんご=が/わかりません|일본어를 모릅니다','えいご=が/はなせますか|영어를 할 수 있습니까?','よやく=を/しています|예약을 했습니다','おすすめ=は/なんですか|추천은 무엇입니까?','もっと/やすいの=は/ありますか|더 싼 것은 있습니까?','ふたつ/ください|두 개 주세요','ここ=で/たべます|여기서 먹습니다','もちかえり=で/おねがいします|포장으로 부탁합니다','たすけてください|도와주세요','びょういん=に/いきたいです|병원에 가고 싶습니다','みち=に/まよいました|길을 잃었습니다','へや=の かぎ=を/ください|방 열쇠를 주세요'],
+};
+const PARTS=['は','が','を','に','で','と','の','も','へ','から','まで'];
+const PCONF={'は':['が','も'],'が':['は','を'],'を':['が'],'に':['へ','と','まで'],'へ':['に','まで'],'と':['に'],'も':['は','が'],'から':['に'],'まで':['に','へ']};
+const PROM={'は':'wa','を':'o','へ':'e'};
+/* 헷갈리기 쉬운 글자 묶음 */
+const CONF=[['あ','お','め'],['い','り','こ'],['き','さ','ち'],['ぬ','め','ね','れ','わ'],['は','ほ','ま','よ'],['る','ろ','そ'],['た','な','に'],['く','へ','し','つ'],['う','ら','ち'],['け','は','に'],['す','む','お'],
+ ['シ','ツ','ソ','ン'],['ク','ケ','タ','ワ'],['ウ','ワ','フ','ラ'],['コ','ユ','ヨ','ロ'],['ス','ヌ','ア','マ'],['チ','テ','ナ','メ'],['ル','レ','ノ','ソ'],['サ','セ','ヤ','カ'],['ホ','オ','ネ'],['ニ','ミ','ヒ','エ']];
 const ROV={'こんにちは':'konnichiwa','こんばんは':'konbanwa'};
 function romaji(s){
   if(ROV[s])return ROV[s];
@@ -253,18 +296,29 @@ function romaji(s){
 const WORDS=[],CATS=Object.keys(WSRC);
 for(const cat of CATS) for(const s of WSRC[cat]){
   const [kana,kanji,mean]=s.split('|');
+  if(WORDS.some(w=>w.kana===kana))continue;
   WORDS.push({id:'w:'+kana,kana,kanji,mean,cat,romaji:romaji(kana)});
+}
+const SENTS=[],SCATS=Object.keys(SSRC);
+for(const cat of SCATS) for(const s of SSRC[cat]){
+  const [raw,mean]=s.split('|');
+  const chunks=raw.split('/').map(c=>c.replace(/=/g,'')),kana=chunks.join(' ');
+  const rm=raw.split(/[\/ ]/).map(t=>{const [a,p]=t.split('=');return romaji(a)+(p?' '+(PROM[p]||romaji(p)):'')}).join(' ');
+  const blanks=[],re=/=([^\s\/]+)/g;let m;
+  while((m=re.exec(raw)))blanks.push({p:m[1],text:(raw.slice(0,m.index)+'＿'+raw.slice(m.index+m[0].length)).replace(/=/g,'').replace(/\//g,' ')});
+  SENTS.push({id:'s:'+kana,kana,say:kana.replace(/ /g,''),kanji:'',mean,cat,romaji:rm,chunks,blanks});
 }
 
 /* ───────── 저장 ───────── */
 const KEY='kana-dojo-v1';
-const DEF=()=>({stats:{},xp:0,best:{},day:{last:'',streak:0},opt:{sc:'hira',rows:['a','ka','sa','ta','na'],cats:['인사'],timer:false,voice:true}});
+const DEF=()=>({stats:{},xp:0,best:{},day:{last:'',streak:0},opt:{sc:'hira',rows:['a','ka','sa','ta','na'],cats:['인사'],scats:['기본 문형'],timer:false,voice:true}});
 let S=(()=>{const d=DEF();try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(d,j);d.opt=Object.assign(DEF().opt,j.opt||{})}catch(e){}return d})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function record(it,ok){const st=S.stats[it.id]||(S.stats[it.id]={c:0,w:0,s:0});if(ok){st.c++;st.s++}else{st.w++;st.s=0}save()}
 function mlv(id){const st=S.stats[id];if(!st)return 0;if(st.s>=3)return 2;if(st.w>0&&st.s===0)return 3;return 1}
 const ymd=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function touchDay(){const t=ymd(new Date());if(S.day.last===t)return;const y=new Date();y.setDate(y.getDate()-1);S.day.streak=S.day.last===ymd(y)?S.day.streak+1:1;S.day.last=t}
+function touchDay(xp){const t=ymd(new Date());if(S.day.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.day.streak=S.day.last===ymd(y)?S.day.streak+1:1;S.day.last=t;S.day.xp=0}S.day.xp=(S.day.xp||0)+xp}
+const GOAL=60,todayXp=()=>S.day.last===ymd(new Date())?(S.day.xp||0):0;
 const level=()=>Math.floor(Math.sqrt(S.xp/40))+1;
 
 /* ───────── 도우미 ───────── */
@@ -277,7 +331,7 @@ const hasTTS='speechSynthesis' in window;
 function loadVoice(){jaVoice=(speechSynthesis.getVoices()||[]).find(v=>/^ja/i.test(v.lang))||null}
 if(hasTTS){loadVoice();speechSynthesis.onvoiceschanged=loadVoice}
 function speak(t,force){if(BOSS)return;if(!hasTTS||(!force&&!S.opt.voice))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;speechSynthesis.speak(u)}
-const sayOf=it=>it.ch||it.kana;
+const sayOf=it=>it.say||it.ch||it.kana;
 const lbl=it=>it.ch?`<b>${it.ch}</b> ${it.r} · ${it.h}`:`<b>${it.kana}</b>${it.kanji?` (${it.kanji})`:''} ${it.romaji} = ${it.mean}`;
 function wt(st){if(!st)return 2;if(st.s>=3)return .5;if(st.s===2)return 1.2;if(st.s===1)return 1.8;return st.w?3:2}
 function pickW(pool,recent){
@@ -288,6 +342,9 @@ function pickW(pool,recent){
 }
 function kanaPool(){const scs=S.opt.sc==='both'?['hira','kata']:[S.opt.sc];return scs.flatMap(sc=>BY[sc].filter(it=>S.opt.rows.includes(it.row)))}
 const wordPool=()=>WORDS.filter(w=>S.opt.cats.includes(w.cat));
+const sentPool=()=>SENTS.filter(w=>S.opt.scats.includes(w.cat));
+const isWeak=x=>{const st=S.stats[x.id];return st&&st.w>0&&st.s<3};
+function sentDistract(it,n,pool){const inP=new Set(pool.map(x=>x.id));return shuffle(SENTS.filter(x=>x.mean!==it.mean)).sort((a,b)=>((inP.has(b.id)?2:0)+(b.cat===it.cat?1:0))-((inP.has(a.id)?2:0)+(a.cat===it.cat?1:0))).slice(0,n)}
 function accepts(it,rain){const a=[it.r,...(ALT[it.r]||[])];return rain?a.filter(x=>x!=='n'):a}
 function kanaDistract(it,n,pool){
   const inP=new Set(pool.map(x=>x.id));
@@ -311,32 +368,56 @@ const MODES={
  ktype:{kind:'kana',ic:'⌨ ka',name:'타이핑',desc:'글자를 보고 로마자로 직접 입력합니다',
    make(it){return{type:'type',big:it.ch}}},
  rain:{kind:'kana',ic:'☂ かな',name:'가나 소나기',desc:'떨어지는 글자가 바닥에 닿기 전에 입력!'},
+ conf:{kind:'kana',ic:'シ ≠ ツ',name:'닮은 글자 특훈',desc:'헷갈리기 쉬운 글자끼리만 모아 구분 연습 (행 선택과 무관)',
+   pool(){const scs=S.opt.sc==='both'?['hira','kata']:[S.opt.sc];return [...new Set(CONF.flat())].map(c=>ITEMS[c]).filter(x=>scs.includes(x.sc))},
+   make(it){
+     const grp=shuffle(CONF.filter(g=>g.includes(it.ch)))[0];let o=shuffle(grp.filter(c=>c!==it.ch)).slice(0,3).map(c=>ITEMS[c]);
+     if(o.length<3)o=o.concat(kanaDistract(it,8,[]).filter(x=>!grp.includes(x.ch)).slice(0,3-o.length));
+     const ch=shuffle([it,...o]);
+     return Math.random()<.5?{type:'choice',big:it.r,cls:'txt',sub:it.h,cc:'jp',choices:ch.map(x=>({html:x.ch,ok:x===it}))}:{type:'choice',big:it.ch,choices:ch.map(x=>({html:`${x.r}<small>${x.h}</small>`,ok:x===it}))}}},
  kmatch:{kind:'kana',ic:'あ ⇄ ア',name:'짝 맞추기',desc:'글자와 발음(둘 다 선택 시 히라↔가타) 짝을 빠르게'},
  w2m:{kind:'word',ic:'ねこ → ?',name:'뜻 고르기',desc:'일본어 단어를 읽고 뜻을 고릅니다',
    make(it,pool){const ch=shuffle([it,...wordDistract(it,3,pool)]);return{type:'choice',big:it.kana,cls:'word',sub:it.kanji,choices:ch.map(x=>({html:x.mean,ok:x===it}))}}},
  m2w:{kind:'word',ic:'고양이 → ?',name:'단어 고르기',desc:'뜻을 보고 맞는 일본어 단어를 고릅니다',
    make(it,pool){const ch=shuffle([it,...wordDistract(it,3,pool)]);return{type:'choice',big:it.mean,cls:'txt',cc:'jp wd',choices:ch.map(x=>({html:x.kana,ok:x===it}))}}},
+ l2m:{kind:'word',ic:'🔊 → ?',name:'듣고 뜻 고르기',desc:'소리만 듣고 뜻을 고르는 듣기 연습',speakFirst:true,force:true,
+   make(it,pool){const ch=shuffle([it,...wordDistract(it,3,pool)]);return{type:'choice',big:`<button class="spk" data-a="say" data-t="${it.kana}">🔊 다시 듣기</button>`,cls:'txt',choices:ch.map(x=>({html:x.mean,ok:x===it}))}}},
  build:{kind:'word',ic:'ね＋こ',name:'글자 조립',desc:'뜻을 보고 글자 타일을 순서대로 눌러 단어 완성',
    make(it){
      const tgt=[...it.kana],isK=/[ァ-ヶ]/.test(it.kana);
      const ex=shuffle(BY[isK?'kata':'hira'].filter(x=>x.g!=='yoon'&&!tgt.includes(x.ch))).slice(0,3).map(x=>x.ch);
      return{type:'build',big:it.mean,cls:'txt',sub:it.kanji,tgt,tiles:shuffle([...tgt,...ex]).map(c=>({c,used:false})),sel:[]}}},
  wmatch:{kind:'word',ic:'ねこ ⇄ 뜻',name:'짝 맞추기',desc:'단어와 뜻의 짝을 빠르게 맞춥니다'},
+ s2m:{kind:'sent',ic:'文 → 뜻',name:'문장 뜻 고르기',desc:'일본어 문장을 읽고 뜻을 고릅니다',
+   make(it,pool){const ch=shuffle([it,...sentDistract(it,3,pool)]);return{type:'choice',big:it.kana,cls:'sent',cc:'sm',choices:ch.map(x=>({html:x.mean,ok:x===it}))}}},
+ sl2m:{kind:'sent',ic:'🔊 → 뜻',name:'듣고 뜻 고르기',desc:'문장을 소리로만 듣고 뜻을 고릅니다',speakFirst:true,force:true,
+   make(it,pool){const ch=shuffle([it,...sentDistract(it,3,pool)]);return{type:'choice',big:`<button class="spk" data-a="say" data-t="${it.say}">🔊 다시 듣기</button>`,cls:'txt',cc:'sm',choices:ch.map(x=>({html:x.mean,ok:x===it}))}}},
+ sorder:{kind:'sent',ic:'A · B · C',name:'어순 맞추기',desc:'뜻을 보고 말 덩어리를 순서대로 놓아 문장 완성',filter:it=>it.chunks.length>1,
+   make(it){
+     const ex=[...new Set(shuffle(SENTS.flatMap(x=>x.chunks).filter(c=>!it.chunks.includes(c))))].slice(0,2),key=a=>a.slice().sort().join('|');
+     return{type:'build',big:it.mean,cls:'txt',tgt:it.chunks,wide:true,tiles:shuffle([...it.chunks,...ex]).map(c=>({c,used:false})),sel:[],
+       check:a=>a[a.length-1]===it.chunks[it.chunks.length-1]&&key(a)===key(it.chunks)}}},
+ spart:{kind:'sent',ic:'は · が · を',name:'조사 넣기',desc:'빈칸에 알맞은 조사를 고릅니다',filter:it=>it.blanks.length>0,
+   make(it){
+     const b=it.blanks[Math.random()*it.blanks.length|0],ex=PCONF[b.p]||[];
+     const ds=shuffle(PARTS.filter(p=>p!==b.p&&!ex.includes(p))).slice(0,3);
+     return{type:'choice',big:b.text,cls:'sent',sub:it.mean,cc:'jp',choices:shuffle([b.p,...ds]).map(p=>({html:p,ok:p===b.p}))}}},
 };
-let G=null,LAST=null,TAB='kana',chartSc='hira',listCat=CATS[0];
+let G=null,LAST=null,TAB='kana',chartSc='hira',listCat=CATS[0],listKind='word',listSCat=SCATS[0];
+const KINDN={kana:'문자',word:'단어',sent:'문장'};
 
 /* ───────── 화면: 메뉴 ───────── */
 function shell(inner){
   const lv=level(),a=40*(lv-1)**2,b=40*lv**2,p=Math.round((S.xp-a)/(b-a)*100);
-  const tabs=[['kana','문자 게임'],['word','단어 게임'],['chart','문자표'],['list','단어장'],['stat','기록']];
+  const tabs=[['kana','문자 게임'],['word','단어 게임'],['sent','문장 게임'],['chart','문자표'],['list','단어장·문장'],['stat','기록']],tx=todayXp();
   app.innerHTML=`<header class="top"><div class="logo"><div class="seal">か</div><h1>かな道場<small>가나 도장 · 히라가나 · 가타카나 · 단어</small></h1></div>
-  <div class="lv"><b>Lv.${lv}</b> · ${S.xp} XP${S.day.streak>1?` · <b>${S.day.streak}일</b> 연속`:''}<div class="bar"><i style="width:${p}%"></i></div></div></header>
+  <div class="lv"><b>Lv.${lv}</b> · ${S.xp} XP${S.day.streak>1?` · <b>${S.day.streak}일</b> 연속`:''} · <span class="${tx>=GOAL?'goal':''}">오늘 ${tx}/${GOAL}${tx>=GOAL?' ✓':''}</span><div class="bar"><i style="width:${p}%"></i></div></div></header>
   <nav class="tabs">${tabs.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${TAB===t[0]?'on':''}">${t[1]}</button>`).join('')}</nav>${inner}`;
 }
 const modeCards=kind=>`<div class="modes">${Object.entries(MODES).filter(([,m])=>m.kind===kind).map(([k,m])=>`<button class="mode" data-a="play" data-m="${k}"><span class="ic">${m.ic}</span><b>${m.name}</b><p>${m.desc}</p><span class="best">${S.best[k]?'최고 '+S.best[k]+'점':'&nbsp;'}</span></button>`).join('')}</div>`;
 function render(){
   G=null;
-  if(TAB==='kana')shell(vKana());else if(TAB==='word')shell(vWord());else if(TAB==='chart')shell(vChart());else if(TAB==='list')shell(vList());else shell(vStat());
+  if(TAB==='kana')shell(vKana());else if(TAB==='word')shell(vWord());else if(TAB==='sent')shell(vSent());else if(TAB==='chart')shell(vChart());else if(TAB==='list')shell(vList());else shell(vStat());
 }
 function vKana(){
   const sc=S.opt.sc,lab=k=>sc==='kata'?toKata(k):k;
@@ -352,6 +433,11 @@ function vWord(){
   <div class="opts"><span>선택 <b>${wordPool().length}</b>단어</span>${optToggles()}</div></div>
   <h2>게임 고르기<span>단어장 탭에서 먼저 훑어봐도 좋아요</span></h2>${modeCards('word')}`;
 }
+function vSent(){
+  return `<div class="panel"><div class="rowlab" style="margin-top:0">주제 (여러 개 선택 가능)</div><div class="chips"><button class="chip grp" data-a="scatall">전체</button>${SCATS.map(c=>`<button class="chip ${S.opt.scats.includes(c)?'on':''}" data-a="scat" data-c="${c}">${c} ${SSRC[c].length}</button>`).join('')}</div>
+  <div class="opts"><span>선택 <b>${sentPool().length}</b>문장</span>${optToggles()}</div></div>
+  <h2>게임 고르기<span>문장은 읽기 쉽게 띄어 썼습니다 (실제 일본어는 띄어 쓰지 않아요)</span></h2>${modeCards('sent')}`;
+}
 function vChart(){
   const cell=(k,r,h)=>{if(k==='-')return'<div class="cell blank"></div>';const ch=chartSc==='kata'?toKata(k):k;return`<button class="cell m${mlv(ch)}" data-a="say" data-t="${ch}"><span class="k">${ch}</span><span class="r">${r} · ${h}</span></button>`};
   return `<div class="seg">${[['hira','히라가나'],['kata','가타카나']].map(x=>`<button data-a="csc" data-v="${x[0]}" class="${chartSc===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
@@ -359,25 +445,30 @@ function vChart(){
   ${GROUPS.map(([g,name,n])=>`<h2>${name}</h2><div class="grid g${n}">${ROWS.filter(r=>r.g===g).map(r=>r.k.map((k,i)=>cell(k,r.r[i],r.h[i])).join('')).join('')}</div>`).join('')}`;
 }
 function vList(){
-  return `<div class="chips" style="margin-bottom:12px">${CATS.map(c=>`<button class="chip ${listCat===c?'on':''}" data-a="lcat" data-c="${c}">${c}</button>`).join('')}</div>
-  <div class="wl">${WORDS.filter(w=>w.cat===listCat).map(w=>`<div class="w m${mlv(w.id)}"><span><span class="k">${w.kana}</span><span class="rm">${w.romaji}</span></span><span class="kj">${w.kanji||''}</span><span>${w.mean}</span><button class="spk" data-a="say" data-t="${w.kana}" title="발음">🔊</button></div>`).join('')}</div>`;
+  const sk=listKind==='sent',cats=sk?SCATS:CATS,cur=sk?listSCat:listCat;
+  return `<div class="seg" style="margin-bottom:10px">${[['word','단어 '+WORDS.length],['sent','문장 '+SENTS.length]].map(x=>`<button data-a="lkind" data-v="${x[0]}" class="${listKind===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <div class="chips" style="margin-bottom:12px">${cats.map(c=>`<button class="chip ${cur===c?'on':''}" data-a="lcat" data-c="${c}">${c}</button>`).join('')}</div>
+  <div class="wl">${(sk?SENTS:WORDS).filter(w=>w.cat===cur).map(w=>`<div class="w m${mlv(w.id)}"><span><span class="k">${w.kana}</span><span class="rm">${w.romaji}</span></span><span class="kj">${w.kanji||''}</span><span>${w.mean}</span><button class="spk" data-a="say" data-t="${w.say||w.kana}" title="발음">🔊</button></div>`).join('')}</div>`;
 }
 function vStat(){
   const cnt=arr=>arr.filter(x=>mlv(x.id)===2).length;
   const box=(t,arr)=>{const c=cnt(arr);return`<div class="panel">${t}<br><b>${c}</b> / ${arr.length}<div class="bar"><i style="width:${c/arr.length*100}%;background:var(--green)"></i></div></div>`};
-  const weak=[...Object.values(ITEMS),...WORDS].filter(x=>{const s=S.stats[x.id];return s&&s.w>0&&s.s<3}).sort((a,b)=>(S.stats[b.id].w-S.stats[b.id].c)-(S.stats[a.id].w-S.stats[a.id].c)).slice(0,16);
-  return `<div class="statg">${box('히라가나 외움',BY.hira)}${box('가타카나 외움',BY.kata)}${box('단어 외움',WORDS)}
+  const weak=[...Object.values(ITEMS),...WORDS,...SENTS].filter(isWeak).sort((a,b)=>(S.stats[b.id].w-S.stats[b.id].c)-(S.stats[a.id].w-S.stats[a.id].c)).slice(0,16);
+  return `<div class="statg">${box('히라가나 외움',BY.hira)}${box('가타카나 외움',BY.kata)}${box('단어 외움',WORDS)}${box('문장 외움',SENTS)}
   <div class="panel">레벨<br><b>Lv.${level()}</b> · ${S.xp} XP<br><span style="color:var(--sub);font-size:13px">연속 학습 ${S.day.streak}일</span></div></div>
   <h2>자주 틀리는 것<span>게임에서 더 자주 나옵니다</span></h2>
   <div class="missl" style="justify-content:flex-start">${weak.length?weak.map(x=>`<span>${x.ch?`<b>${x.ch}</b>${x.r} · ${x.h}`:`<b>${x.kana}</b>${x.mean}`}</span>`).join(''):'<span>아직 없습니다</span>'}</div>
-  <h2>최고 점수</h2><div class="missl" style="justify-content:flex-start">${Object.entries(MODES).map(([k,m])=>`<span>${m.kind==='kana'?'문자':'단어'} ${m.name} <b style="font-family:var(--ui);margin-left:6px">${S.best[k]||0}</b></span>`).join('')}</div>
+  <p><button class="btn" data-a="review" data-k="kana">약한 글자 복습</button><button class="btn" data-a="review" data-k="word">약한 단어 복습</button><button class="btn" data-a="review" data-k="sent">약한 문장 복습</button></p>
+  <h2>최고 점수</h2><div class="missl" style="justify-content:flex-start">${Object.entries(MODES).map(([k,m])=>`<span>${KINDN[m.kind]} ${m.name} <b style="font-family:var(--ui);margin-left:6px">${S.best[k]||0}</b></span>`).join('')}</div>
   <p><button class="btn line" data-a="reset">기록 초기화</button></p>`;
 }
 
 /* ───────── 퀴즈 엔진 ───────── */
 function play(mode,opt){
-  const def=MODES[mode],pool=(opt&&opt.pool)||(def.kind==='kana'?kanaPool():wordPool());
-  if(!pool.length){toast(def.kind==='kana'?'행을 하나 이상 고르세요':'주제를 하나 이상 고르세요');return}
+  const def=MODES[mode];let pool=(opt&&opt.pool)||(def.pool?def.pool():def.kind==='kana'?kanaPool():def.kind==='word'?wordPool():sentPool());
+  if(def.filter)pool=pool.filter(def.filter);
+  if(!pool.length){toast(def.kind==='kana'?'행을 하나 이상 고르세요':def.kind==='sent'&&sentPool().length?'고른 주제에는 이 게임에 쓸 문장이 없습니다':'주제를 하나 이상 고르세요');return}
+  if(def.force&&!hasTTS){toast('이 브라우저는 음성을 지원하지 않습니다');return}
   if(mode==='rain')return startRain(pool);
   if(mode==='kmatch'||mode==='wmatch')return startMatch(mode,pool);
   G={kind:'quiz',mode,def,pool,total:opt&&opt.pool?Math.min(20,Math.max(5,pool.length*2)):20,i:0,lives:3,score:0,combo:0,maxCombo:0,ok:0,n:0,miss:new Set(),recent:[],buf:''};
@@ -390,7 +481,7 @@ function nextQ(){
   g.recent=[it.id,...g.recent].slice(0,Math.min(2,g.pool.length-1));
   g.q=g.def.make(it,g.pool);g.q.it=it;g.locked=false;g.wait=false;g.buf='';
   drawQuiz();
-  if(g.def.speakFirst)speak(sayOf(it));
+  if(g.def.speakFirst)speak(sayOf(it),g.def.force);
   if(S.opt.timer&&g.q.type!=='build'){const sec=g.q.type==='type'?10:8;g.tm=setTimeout(()=>{if(G===g&&!g.locked)answer(false,-1)},sec*1000)}
 }
 const heartsHTML=n=>'♥'.repeat(Math.max(0,n))+'<em>'+'♥'.repeat(3-Math.max(0,n))+'</em>';
@@ -399,7 +490,7 @@ function drawQuiz(){
   const g=G,q=g.q;let body;
   if(q.type==='choice')body=`<div class="choices">${q.choices.map((c,i)=>`<button class="ch ${q.cc||''}" data-a="pick" data-i="${i}"><kbd>${i+1}</kbd>${c.html}</button>`).join('')}</div>`;
   else if(q.type==='type')body=`<div class="typebox"><div id="buf" class="buf"></div><div class="hint">로마자로 입력하고 Enter (한/영 상태와 상관없이 입력됩니다)</div>${TIN}</div>`;
-  else body=`<div id="slots" class="slots"></div><div id="tiles" class="tiles"></div><div class="hint" style="text-align:center;margin-top:10px"><button class="spk" data-a="say" data-t="${q.it.kana}">🔊 소리 힌트</button> · Backspace로 한 글자 지우기</div>`;
+  else body=`<div id="slots" class="slots"></div><div id="tiles" class="tiles"></div><div class="hint" style="text-align:center;margin-top:10px"><button class="spk" data-a="say" data-t="${sayOf(q.it)}">🔊 소리 힌트</button> · Backspace로 한 글자 지우기</div>`;
   const tm=S.opt.timer&&q.type!=='build'?`<div class="timer" id="timer"><i style="animation-duration:${q.type==='type'?10:8}s"></i></div>`:'';
   app.innerHTML=`<div class="hud"><button class="x" data-a="quit" title="나가기 (Esc)">✕</button><div class="prog"><i style="width:${(g.i-1)/g.total*100}%"></i></div><span class="cnt">${g.i}/${g.total}</span><span class="hearts" id="hearts">${heartsHTML(g.lives)}</span><span class="score" id="score">${g.score}</span></div>
   <div class="combo" id="combo">${g.combo>1?g.combo+' 콤보':''}</div>${tm}
@@ -407,9 +498,9 @@ function drawQuiz(){
   if(q.type==='build')drawBuild();
 }
 function drawBuild(){
-  const q=G.q;
-  $('#slots').innerHTML=q.tgt.map((_,i)=>q.sel[i]!=null?`<button class="tile" data-a="unslot" data-i="${i}">${q.tiles[q.sel[i]].c}</button>`:'<span class="tile empty"></span>').join('');
-  $('#tiles').innerHTML=q.tiles.map((t,i)=>`<button class="tile ${t.used?'used':''}" data-a="tile" data-i="${i}">${t.c}</button>`).join('');
+  const q=G.q,w=q.wide?' wide':'';
+  $('#slots').innerHTML=q.tgt.map((_,i)=>q.sel[i]!=null?`<button class="tile${w}" data-a="unslot" data-i="${i}">${q.tiles[q.sel[i]].c}</button>`:`<span class="tile empty${w}"></span>`).join('');
+  $('#tiles').innerHTML=q.tiles.map((t,i)=>`<button class="tile${w} ${t.used?'used':''}" data-a="tile" data-i="${i}">${t.c}</button>`).join('');
 }
 function updHud(){
   const g=G;if(!g)return;const h=$('#hearts'),s=$('#score'),c=$('#combo');
@@ -435,7 +526,7 @@ function submitType(){const g=G;if(!g.buf)return;answer(accepts(g.q.it).includes
 function endGame(){
   const g=G;G=null;clearTimeout(g.tm);
   const lv0=level(),xp=Math.round(g.score/5),prev=S.best[g.mode]||0,rec=g.score>prev;
-  touchDay();S.xp+=xp;if(rec)S.best[g.mode]=g.score;save();LAST=g;
+  touchDay(xp);S.xp+=xp;if(rec)S.best[g.mode]=g.score;save();LAST=g;
   const miss=[...g.miss],acc=g.n?Math.round(g.ok/g.n*100):0;
   const title=g.lives<=0?'게임 오버':!miss.length&&g.n?'완벽!':acc>=70?'잘했어요':'조금만 더';
   app.innerHTML=`<div class="panel res"><h3>${title}</h3><div style="color:var(--sub)">${MODES[g.mode].name}</div>
@@ -545,7 +636,11 @@ const ACT={
   grp:d=>{const ids=ROWS.filter(r=>r.g===d.g).map(r=>r.id),all=ids.every(x=>S.opt.rows.includes(x));S.opt.rows=S.opt.rows.filter(x=>!ids.includes(x));if(!all)S.opt.rows.push(...ids);save();render()},
   cat:d=>{const r=S.opt.cats,i=r.indexOf(d.c);i<0?r.push(d.c):r.splice(i,1);save();render()},
   catall:()=>{S.opt.cats=S.opt.cats.length===CATS.length?[]:CATS.slice();save();render()},
-  lcat:d=>{listCat=d.c;render()},
+  lcat:d=>{listKind==='sent'?listSCat=d.c:listCat=d.c;render()},
+  lkind:d=>{listKind=d.v;render()},
+  scat:d=>{const r=S.opt.scats,i=r.indexOf(d.c);i<0?r.push(d.c):r.splice(i,1);save();render()},
+  scatall:()=>{S.opt.scats=S.opt.scats.length===SCATS.length?[]:SCATS.slice();save();render()},
+  review:d=>{const src=d.k==='kana'?Object.values(ITEMS):d.k==='word'?WORDS:SENTS,pool=src.filter(isWeak);if(!pool.length){toast('복습할 것이 아직 없습니다');return}play({kana:'k2r',word:'w2m',sent:'s2m'}[d.k],{pool})},
   opt:(d,el)=>{S.opt[d.k]=el.checked;save()},
   say:d=>speak(d.t,true),
   play:d=>play(d.m),
@@ -554,7 +649,7 @@ const ACT={
   quit:()=>{if(G)clearTimeout(G.tm);render()},
   next:()=>nextQ(),
   pick:d=>answer(G.q.choices[+d.i].ok,+d.i),
-  tile:d=>{const q=G.q,i=+d.i;if(G.locked||q.tiles[i].used||q.sel.length>=q.tgt.length)return;q.tiles[i].used=true;q.sel.push(i);drawBuild();if(q.sel.length===q.tgt.length)answer(q.sel.map(j=>q.tiles[j].c).join('')===q.it.kana)},
+  tile:d=>{const q=G.q,i=+d.i;if(G.locked||q.tiles[i].used||q.sel.length>=q.tgt.length)return;q.tiles[i].used=true;q.sel.push(i);drawBuild();if(q.sel.length===q.tgt.length){const a=q.sel.map(j=>q.tiles[j].c);answer(q.check?q.check(a):a.join('')===q.it.kana)}},
   unslot:d=>{const q=G.q;if(G.locked)return;const i=+d.i;q.sel.splice(i).forEach(j=>q.tiles[j].used=false);drawBuild()},
   card:(d,el)=>matchClick(+d.i,el),
   reset:()=>{if(confirm('학습 기록과 점수를 모두 지울까요?')){try{localStorage.removeItem(KEY)}catch(e){}S=DEF();render()}},
