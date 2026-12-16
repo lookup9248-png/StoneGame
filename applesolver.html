@@ -22,11 +22,10 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
   .card h2{margin:0 0 10px;font-size:15px}
   #drop{border:2px dashed #cdbfa9;border-radius:12px;padding:22px 12px;text-align:center;
-    cursor:pointer;color:var(--sub);font-size:14px;transition:.15s}
-  #drop.over,#drop:hover{border-color:var(--apple);background:#fff4ee;color:var(--ink)}
+    color:var(--sub);font-size:14px}
   #drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
   kbd{background:#efe6d6;border:1px solid #d9ccb6;border-radius:5px;padding:0 5px;font-size:12px;font-family:inherit}
-  #thumb{display:none;width:100%;margin-top:12px;border-radius:8px;border:1px solid var(--line)}
+  #thumb{display:none;max-width:100%;max-height:150px;margin:12px auto 0;border-radius:8px;border:1px solid var(--line)}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
   .row label{color:var(--sub)}
   select,input[type=number]{font:inherit;padding:5px 8px;border:1px solid #cdbfa9;border-radius:8px;background:#fff;color:var(--ink)}
@@ -57,197 +56,70 @@
   .cell.unsure i{box-shadow:0 0 0 3px #ffd84d}
   .cell.sel i{box-shadow:0 0 0 3px #fff,0 0 0 6px #2f6fde}
   .cell.empty-edit i{background:#e6dccb;color:#a39581;box-shadow:none}
-  .rect{position:absolute;pointer-events:none;border-radius:10px}
-  .rect.cur{border:4px solid #e08a00;background:rgba(255,196,48,.20)}
-  .rect.next{border:3px dashed #2f6fde;opacity:.75}
-  .rect .tag{position:absolute;left:-4px;top:-4px;background:#e08a00;color:#fff;font-weight:800;
-    font-size:12px;padding:1px 7px;border-radius:8px 0 8px 0}
-  .rect.next .tag{background:#2f6fde;left:-3px;top:-3px}
-  #caption{text-align:center;font-size:17px;font-weight:700;margin:12px 0 4px;min-height:26px}
-  #caption small{font-weight:500;color:var(--sub);font-size:13px;margin-left:8px}
-  #ctrl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
-  #slider{width:100%;margin-top:12px;accent-color:var(--apple)}
-  .legend{display:flex;gap:14px;justify-content:center;font-size:12.5px;color:var(--sub);margin-top:8px}
-  .legend span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px}
-  .legend .a::before{border:3px solid #e08a00}
-  .legend .b::before{border:2px dashed #2f6fde}
+  .rect{position:absolute;border-radius:10px;cursor:pointer;border:4px solid var(--rc);
+    box-shadow:0 0 0 2px #fff, inset 0 0 0 2px #fff;background:color-mix(in srgb,var(--rc) 5%,transparent)}
+  .rect:hover{background:color-mix(in srgb,var(--rc) 22%,transparent)}
+  .rect .tag{position:absolute;left:-4px;top:-4px;background:var(--rc);color:#fff;font-weight:800;
+    font-size:12px;line-height:1.2;padding:0 6px;border-radius:9px 0 9px 0}
+  .r1{--rc:#e60012} .r2{--rc:#1f5fe0} .r3{--rc:#12924a} .rn{--rc:#6b6257}
+  .rect.r1{border-width:5px} .rect.rn{border-style:dashed;border-width:3px}
+  #rankList{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  #rankList li{border:2px solid var(--rc);border-radius:10px;padding:4px 12px;font-size:15px;font-weight:600;background:#fff}
+  #rankList b{color:var(--rc);margin-right:6px}
+  #rankList small{color:var(--sub);font-weight:500;margin-left:6px}
   #placeholder{padding:70px 20px;text-align:center;color:var(--sub)}
 </style>
 </head>
 <body>
 <header>
   <h1>🍎 <span>사과게임</span> 풀이 도우미</h1>
-  <p>게임 화면 캡처를 넣으면 숫자를 읽고, 가장 많이 지울 수 있는 순서를 찾아 줍니다.</p>
+  <p>게임 화면 캡처를 붙여넣으면 숫자를 읽고, 지금 묶을 수 있는 조합을 순위별 테두리로 보여 줍니다.</p>
 </header>
 <main>
   <section class="card">
-    <h2>1. 캡처 넣기</h2>
+    <h2>캡처 넣기</h2>
     <div id="drop">
-      <b>여기에 붙여넣기 <kbd>Ctrl</kbd>+<kbd>V</kbd></b>
-      또는 이미지를 끌어다 놓거나 눌러서 고르기
+      <b>게임 화면을 캡처한 뒤 <kbd>Ctrl</kbd>+<kbd>V</kbd></b>
+      이 창에서 붙여넣으면 바로 읽습니다
     </div>
-    <input type="file" id="file" accept="image/*" hidden>
     <img id="thumb" alt="넣은 캡처">
     <div class="row">
-      <label for="budget">계산 시간</label>
-      <select id="budget">
-        <option value="1000">1초</option>
-        <option value="3000" selected>3초</option>
-        <option value="10000">10초</option>
-        <option value="30000">30초</option>
+      <label for="topn">표시할 순위</label>
+      <select id="topn">
+        <option value="3" selected>3순위까지</option>
+        <option value="5">5순위까지</option>
+        <option value="99">전부</option>
       </select>
-      <button id="resolve" disabled>다시 풀기</button>
     </div>
-    <p class="hint">시간을 길게 줄수록 더 많이 지우는 순서를 찾을 수 있습니다.</p>
+    <p class="hint">순위는 한 번에 묶는 숫자 개수가 많은 순서입니다. 서로 겹치지 않는 조합만 골라서, 표시된 것은 순서대로 모두 지울 수 있습니다.</p>
     <div class="row">
+      <button id="undo" disabled>되돌리기</button>
       <button id="editBtn" disabled>숫자 수정</button>
     </div>
-    <p class="hint">잘못 읽은 칸이 있으면 '숫자 수정'을 누르고 칸을 고른 뒤 숫자 키를 누르세요. 0은 빈칸입니다.</p>
+    <p class="hint">테두리를 누르면 지운 것으로 치고 다음 순위를 다시 계산합니다. 잘못 읽은 칸은 '숫자 수정'에서 칸을 고르고 숫자 키로 고치세요(0은 빈칸).</p>
     <div class="row">
       <label>직접 입력</label>
       <input type="number" id="mr" min="1" max="20" value="9"> ×
       <input type="number" id="mc" min="1" max="20" value="10">
       <button id="blank">빈 판</button>
     </div>
-    <p class="hint">규칙: 사각형으로 묶은 칸의 합이 10이면 지워지고, 지워진 빈칸은 건너뛸 수 있습니다.</p>
   </section>
 
   <section class="card">
-    <div id="status">캡처를 넣으면 여기에 풀이가 나옵니다.</div>
+    <div id="status">캡처를 붙여넣으면 여기에 순위가 나옵니다.</div>
     <div id="boardWrap">
       <div id="placeholder">🍎<br>아직 판이 없습니다</div>
       <div id="board" hidden><div id="cells"></div></div>
-      <div id="player" hidden>
-        <div id="caption"></div>
-        <input type="range" id="slider" min="0" max="0" value="0">
-        <div id="ctrl">
-          <button id="first">⏮ 처음</button>
-          <button id="prev">◀ 이전</button>
-          <button id="next" class="primary">다음 ▶</button>
-          <button id="auto">자동 재생</button>
-          <select id="speed">
-            <option value="1500">느리게</option>
-            <option value="900" selected>보통</option>
-            <option value="450">빠르게</option>
-          </select>
-        </div>
-        <div class="legend"><span class="a">지금 묶을 곳</span><span class="b">그다음</span><span>← → 키, 판 누르기로도 넘어갑니다</span></div>
-      </div>
+      <ol id="rankList"></ol>
     </div>
   </section>
 </main>
 
-<script type="text/plain" id="solver-src">
-function solveCore(grid0, R, C, budgetMs, onBest) {
-  var N = R * C, t0 = Date.now(), C1 = C + 1;
-  var seed = 88172645;
-  function rnd() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; }
-  var zlo = new Uint32Array(N), zhi = new Uint32Array(N), i;
-  for (i = 0; i < N; i++) { zlo[i] = rnd(); zhi[i] = rnd() & 0xFFFFF; }
-  var total = 0;
-  for (i = 0; i < N; i++) if (grid0[i] > 0) total++;
-  var P = new Int32Array((R + 1) * C1);
-  var bestR = -1, bestNm = 1e9, timeUp = false;
-
-  function enumerate(g) {
-    var r, c, row;
-    for (r = 0; r < R; r++) {
-      row = 0;
-      for (c = 0; c < C; c++) { row += g[r * C + c]; P[(r + 1) * C1 + c + 1] = P[r * C1 + c + 1] + row; }
-    }
-    var out = [];
-    for (var r1 = 0; r1 < R; r1++) {
-      var a = r1 * C1, a1 = a + C1;
-      for (var c1 = 0; c1 < C; c1++) {
-        for (var r2 = r1; r2 < R; r2++) {
-          var b = (r2 + 1) * C1, b0 = r2 * C1;
-          for (var c2 = c1; c2 < C; c2++) {
-            var s = P[b + c2 + 1] - P[a + c2 + 1] - P[b + c1] + P[a + c1];
-            if (s < 10) continue;
-            if (s === 10 &&
-                P[a1 + c2 + 1] - P[a + c2 + 1] - P[a1 + c1] + P[a + c1] > 0 &&
-                P[b + c2 + 1] - P[b0 + c2 + 1] - P[b + c1] + P[b0 + c1] > 0 &&
-                P[b + c1 + 1] - P[a + c1 + 1] - P[b + c1] + P[a + c1] > 0 &&
-                P[b + c2 + 1] - P[a + c2 + 1] - P[b + c2] + P[a + c2] > 0) {
-              out.push(r1, c1, r2, c2);
-            }
-            break;
-          }
-          if (P[b + c1 + 1] - P[a + c1 + 1] - P[b + c1] + P[a + c1] > 10) break;
-        }
-      }
-    }
-    return out;
-  }
-
-  function consider(s, r) {
-    if (r > bestR || (r === bestR && s.nm < bestNm)) {
-      bestR = r; bestNm = s.nm;
-      var moves = [];
-      for (var x = s; x.p; x = x.p) moves.push(x.m);
-      moves.reverse();
-      onBest({ removed: r, total: total, moves: moves });
-    }
-  }
-
-  function run(W) {
-    var cur = [{ g: Uint8Array.from(grid0), lo: 0, hi: 0, p: null, m: null, nm: 0, rem: 0 }];
-    while (cur.length) {
-      var seen = new Map(), j, s;
-      for (j = 0; j < cur.length; j++) {
-        s = cur[j];
-        var mv = enumerate(s.g), sg = s.g;
-        if (!mv.length) { consider(s, s.rem); continue; }
-        for (var k = 0; k < mv.length; k += 4) {
-          var lo = s.lo, hi = s.hi, cnt = 0;
-          for (var rr = mv[k]; rr <= mv[k + 2]; rr++) {
-            for (var cc = mv[k + 1]; cc <= mv[k + 3]; cc++) {
-              var idx = rr * C + cc;
-              if (sg[idx]) { cnt++; lo ^= zlo[idx]; hi ^= zhi[idx]; }
-            }
-          }
-          var key = hi * 4294967296 + (lo >>> 0);
-          if (!seen.has(key)) {
-            seen.set(key, { g: null, lo: lo, hi: hi, p: s, m: [mv[k], mv[k + 1], mv[k + 2], mv[k + 3]],
-              nm: s.nm + 1, rem: s.rem + cnt, h: s.rem + cnt + rnd() / 4294967296 });
-          }
-        }
-        if ((j & 63) === 0 && Date.now() - t0 > budgetMs) { timeUp = true; return; }
-      }
-      if (bestR === total) return;
-      var arr = Array.from(seen.values());
-      if (arr.length > W) { arr.sort(function (x, y) { return x.h - y.h; }); arr.length = W; }
-      for (j = 0; j < arr.length; j++) {
-        s = arr[j];
-        var g = s.p.g.slice(), m = s.m;
-        for (var r = m[0]; r <= m[2]; r++) for (var c = m[1]; c <= m[3]; c++) g[r * C + c] = 0;
-        s.g = g;
-      }
-      cur = arr;
-    }
-  }
-
-  var widths = [30, 100, 300, 1000, 3000, 10000, 30000, 100000];
-  for (var w = 0; w < widths.length; w++) {
-    run(widths[w]);
-    if (timeUp || bestR === total) break;
-  }
-  return { removed: bestR, total: total };
-}
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
-  self.onmessage = function (e) {
-    var d = e.data, best = null;
-    solveCore(d.grid, d.R, d.C, d.budget, function (b) { best = b; self.postMessage({ type: 'best', removed: b.removed, total: b.total }); });
-    self.postMessage({ type: 'done', best: best });
-  };
-}
-</script>
 
 <script>
 const $ = id => document.getElementById(id);
-const solverSrc = $('solver-src').textContent;
-let R = 0, C = 0, grid = [], flags = [], plan = null, step = 0;
-let editing = false, sel = -1, worker = null, autoTimer = null;
+let R = 0, C = 0, grid = [], flags = [], history = [], shown = [];
+let editing = false, sel = -1;
 
 /* ---------- 이미지 → 숫자판 ---------- */
 const NW = 20, NH = 28;
@@ -413,193 +285,141 @@ function loadBlob(blob) {
     try {
       const res = recognize(img);
       setBoard(res.R, res.C, res.grid, res.flags);
-      solve();
     } catch (e) { setStatus(e.message + ' 직접 입력을 써 보세요.', true); }
   };
   img.onerror = () => setStatus('이미지를 열지 못했습니다.', true);
   img.src = url;
 }
 
-/* ---------- 판·풀이 표시 ---------- */
+/* ---------- 판·순위 표시 ---------- */
 function setStatus(html, warn) { $('status').innerHTML = html; $('status').className = warn ? 'warn' : ''; }
 
 function setBoard(r, c, g, fl) {
-  R = r; C = c; grid = g; flags = fl; plan = null; step = 0; editing = false; sel = -1;
+  R = r; C = c; grid = g; flags = fl; editing = false; sel = -1; history = [];
   $('placeholder').hidden = true; $('board').hidden = false;
-  $('editBtn').disabled = false; $('resolve').disabled = false;
-  $('editBtn').textContent = '숫자 수정';
+  $('editBtn').disabled = false; $('editBtn').textContent = '숫자 수정';
   render();
 }
 
-function stateAt(k) {
-  const g = grid.slice();
-  if (plan) for (let i = 0; i < k; i++) {
-    const [r1, c1, r2, c2] = plan.moves[i];
-    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) g[r * C + c] = 0;
+// 합이 10인 사각형을 모두 찾아 숫자 개수 많은 순으로, 서로 겹치지 않게 고른다
+function rankMoves(g) {
+  const C1 = C + 1, P = new Int32Array((R + 1) * C1), Q = new Int32Array((R + 1) * C1);
+  for (let r = 0; r < R; r++) {
+    let s = 0, n = 0;
+    for (let c = 0; c < C; c++) {
+      s += g[r * C + c]; n += g[r * C + c] ? 1 : 0;
+      P[(r + 1) * C1 + c + 1] = P[r * C1 + c + 1] + s; Q[(r + 1) * C1 + c + 1] = Q[r * C1 + c + 1] + n;
+    }
   }
-  return g;
-}
-
-function rectHtml(m, cls, tag) {
-  const [r1, c1, r2, c2] = m;
-  return `<div class="rect ${cls}" style="left:${c1 / C * 100}%;top:${r1 / R * 100}%;width:${(c2 - c1 + 1) / C * 100}%;height:${(r2 - r1 + 1) / R * 100}%"><span class="tag">${tag}</span></div>`;
+  const sum = (A, r1, c1, r2, c2) => A[(r2 + 1) * C1 + c2 + 1] - A[r1 * C1 + c2 + 1] - A[(r2 + 1) * C1 + c1] + A[r1 * C1 + c1];
+  const all = [];
+  for (let r1 = 0; r1 < R; r1++) for (let c1 = 0; c1 < C; c1++)
+    for (let r2 = r1; r2 < R; r2++) {
+      if (sum(P, r1, c1, r2, c1) > 10) break;
+      for (let c2 = c1; c2 < C; c2++) {
+        const s = sum(P, r1, c1, r2, c2);
+        if (s < 10) continue;
+        if (s === 10 && sum(P, r1, c1, r1, c2) > 0 && sum(P, r2, c1, r2, c2) > 0 &&
+            sum(P, r1, c1, r2, c1) > 0 && sum(P, r1, c2, r2, c2) > 0)
+          all.push({ r1, c1, r2, c2, n: sum(Q, r1, c1, r2, c2), area: (r2 - r1 + 1) * (c2 - c1 + 1) });
+        break;
+      }
+    }
+  all.sort((a, b) => b.n - a.n || a.area - b.area || a.r1 - b.r1 || a.c1 - b.c1);
+  const used = new Uint8Array(R * C), picked = [];
+  for (const m of all) {
+    let ok = true;
+    for (let r = m.r1; r <= m.r2 && ok; r++) for (let c = m.c1; c <= m.c2; c++) if (g[r * C + c] && used[r * C + c]) { ok = false; break; }
+    if (!ok) continue;
+    m.vals = [];
+    for (let r = m.r1; r <= m.r2; r++) for (let c = m.c1; c <= m.c2; c++) if (g[r * C + c]) { used[r * C + c] = 1; m.vals.push(g[r * C + c]); }
+    picked.push(m);
+  }
+  return { all: all.length, picked };
 }
 
 function render() {
   const board = $('board'), cells = $('cells');
   board.style.setProperty('--cols', C);
   cells.style.gridTemplateColumns = `repeat(${C},1fr)`;
-  const showPlan = plan && !editing;
-  const g = showPlan ? stateAt(step) : grid;
-  const cur = showPlan && step < plan.moves.length ? plan.moves[step] : null;
-  const nxt = showPlan && step + 1 < plan.moves.length ? plan.moves[step + 1] : null;
   let html = '';
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const i = r * C + c, v = g[i];
+  for (let i = 0; i < R * C; i++) {
+    const v = grid[i];
     let cls = 'cell';
     if (!v) cls += editing ? ' empty-edit' : ' gone';
-    if (cur && v && r >= cur[0] && r <= cur[2] && c >= cur[1] && c <= cur[3]) cls += ' hit';
     if (editing && flags[i]) cls += ' unsure';
     if (editing && i === sel) cls += ' sel';
     html += `<div class="${cls}" data-i="${i}"><i>${v || (editing ? '0' : '')}</i></div>`;
   }
   cells.innerHTML = html;
   board.querySelectorAll('.rect').forEach(e => e.remove());
-  if (nxt) board.insertAdjacentHTML('beforeend', rectHtml(nxt, 'next', step + 2));
-  if (cur) board.insertAdjacentHTML('beforeend', rectHtml(cur, 'cur', step + 1));
+  $('undo').disabled = !history.length || editing;
+  shown = [];
+  if (editing || !R) { $('rankList').innerHTML = ''; return; }
 
-  $('player').hidden = !showPlan;
-  if (showPlan) {
-    const n = plan.moves.length;
-    $('slider').max = n; $('slider').value = step;
-    let removed = 0; for (let i = 0; i < grid.length; i++) if (grid[i] && !g[i]) removed++;
-    if (cur) {
-      const vals = [];
-      for (let r = cur[0]; r <= cur[2]; r++) for (let c = cur[1]; c <= cur[3]; c++) if (g[r * C + c]) vals.push(g[r * C + c]);
-      $('caption').innerHTML = `${step + 1} / ${n}번째 &nbsp; ${vals.join(' + ')} = 10<small>지금까지 ${removed}칸</small>`;
-    } else {
-      $('caption').innerHTML = n ? `끝! 모두 ${removed}칸을 지웠습니다` : '지울 수 있는 곳이 없습니다';
-    }
-    $('prev').disabled = $('first').disabled = step === 0;
-    $('next').disabled = step >= n;
+  const res = rankMoves(grid), topn = +$('topn').value;
+  shown = res.picked.slice(0, topn);
+  let rects = '', list = '';
+  for (let k = shown.length - 1; k >= 0; k--) {
+    const m = shown[k], cls = k < 3 ? 'r' + (k + 1) : 'rn';
+    rects += `<div class="rect ${cls}" data-k="${k}" title="누르면 지운 것으로 칩니다" style="left:${m.c1 / C * 100}%;top:${m.r1 / R * 100}%;width:${(m.c2 - m.c1 + 1) / C * 100}%;height:${(m.r2 - m.r1 + 1) / R * 100}%"><span class="tag">${k + 1}</span></div>`;
   }
-}
-
-function go(k) {
-  if (!plan || editing) return;
-  step = Math.max(0, Math.min(plan.moves.length, k));
-  if (step >= plan.moves.length) stopAuto();
-  render();
-}
-function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; $('auto').textContent = '자동 재생'; } }
-function toggleAuto() {
-  if (autoTimer) return stopAuto();
-  if (!plan) return;
-  if (step >= plan.moves.length) go(0);
-  $('auto').textContent = '멈춤';
-  autoTimer = setInterval(() => go(step + 1), +$('speed').value);
-}
-
-/* ---------- 풀기 ---------- */
-function solve() {
-  stopAuto();
-  if (worker) { worker.terminate(); worker = null; }
-  if (!R) return;
-  const total = grid.filter(v => v > 0).length;
+  shown.forEach((m, k) => { list += `<li class="${k < 3 ? 'r' + (k + 1) : 'rn'}"><b>${k + 1}순위</b> ${m.vals.join(' + ')} <small>${m.n}개</small></li>`; });
+  board.insertAdjacentHTML('beforeend', rects);
+  $('rankList').innerHTML = list;
+  const left = grid.filter(v => v > 0).length;
   const unsure = flags.filter(Boolean).length;
   const note = unsure ? ` <span style="color:#9a6400">· 확실하지 않은 칸 ${unsure}개(숫자 수정에서 노란 테두리)</span>` : '';
-  plan = null; step = 0; render();
-  setStatus(`${R}×${C} 판, 사과 ${total}개 — 계산 중…` + note);
-  const budget = +$('budget').value;
-  const finish = best => {
-    worker = null;
-    plan = best || { removed: 0, total, moves: [] };
-    step = 0; render();
-    setStatus(`${R}×${C} 판 — <b>${plan.removed}칸</b> / ${total}칸을 <b>${plan.moves.length}번</b>에 지웁니다.` + note);
-  };
-  const msg = { grid: grid.slice(), R, C, budget };
-  try {
-    worker = new Worker(URL.createObjectURL(new Blob([solverSrc], { type: 'text/javascript' })));
-    worker.onmessage = e => {
-      if (e.data.type === 'best') setStatus(`${R}×${C} 판, 사과 ${total}개 — 계산 중… 지금까지 ${e.data.removed}칸` + note);
-      else if (e.data.type === 'done') { worker.terminate(); finish(e.data.best); }
-    };
-    worker.onerror = () => { worker = null; runInline(); };
-    worker.postMessage(msg);
-  } catch (e) { runInline(); }
-  function runInline() {
-    setTimeout(() => {
-      const core = new Function(solverSrc + ';return solveCore;')();
-      let best = null;
-      core(msg.grid, R, C, budget, b => { best = b; });
-      finish(best);
-    }, 30);
-  }
+  setStatus(res.all
+    ? `${R}×${C} 판, 남은 사과 ${left}개 — 지금 묶을 수 있는 조합 <b>${res.all}가지</b>` + note
+    : `${R}×${C} 판, 남은 사과 ${left}개 — 더 묶을 수 있는 조합이 없습니다.` + note);
+}
+
+function applyMove(m) {
+  history.push(grid.slice());
+  for (let r = m.r1; r <= m.r2; r++) for (let c = m.c1; c <= m.c2; c++) grid[r * C + c] = 0;
+  render();
 }
 
 /* ---------- 이벤트 ---------- */
-const drop = $('drop');
-drop.onclick = () => $('file').click();
-$('file').onchange = e => { if (e.target.files[0]) loadBlob(e.target.files[0]); e.target.value = ''; };
-['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-document.addEventListener('drop', e => {
-  const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
-  if (f) loadBlob(f);
-});
 document.addEventListener('paste', e => {
   for (const it of e.clipboardData?.items || []) if (it.type.startsWith('image/')) { loadBlob(it.getAsFile()); e.preventDefault(); return; }
 });
 
-$('resolve').onclick = () => { if (editing) toggleEdit(); else solve(); };
+$('topn').onchange = render;
+$('undo').onclick = () => { if (history.length) { grid = history.pop(); render(); } };
 $('editBtn').onclick = toggleEdit;
 function toggleEdit() {
   if (!R) return;
-  stopAuto();
   editing = !editing; sel = -1;
-  $('editBtn').textContent = editing ? '수정 끝 · 다시 풀기' : '숫자 수정';
-  if (editing) {
-    if (worker) { worker.terminate(); worker = null; }
-    setStatus('칸을 누르고 숫자 키(0~9)를 누르세요. 0은 빈칸입니다.');
-    render();
-  } else solve();
+  $('editBtn').textContent = editing ? '수정 끝' : '숫자 수정';
+  if (editing) { history = []; setStatus('칸을 누르고 숫자 키(0~9)를 누르세요. 0은 빈칸입니다.'); }
+  render();
 }
 $('blank').onclick = () => {
   const r = Math.max(1, Math.min(20, +$('mr').value || 9)), c = Math.max(1, Math.min(20, +$('mc').value || 10));
-  if (worker) { worker.terminate(); worker = null; }
   setBoard(r, c, new Array(r * c).fill(0), new Array(r * c).fill(0));
-  editing = true; sel = 0; $('editBtn').textContent = '수정 끝 · 다시 풀기';
+  editing = true; sel = 0; $('editBtn').textContent = '수정 끝';
   setStatus('숫자 키로 왼쪽 위부터 차례로 채우세요. 0은 빈칸입니다.');
   render();
 };
 
-$('cells').onclick = e => {
-  const cell = e.target.closest('.cell');
-  if (editing) { if (cell) { sel = +cell.dataset.i; render(); } }
-  else go(step + 1);
+$('board').onclick = e => {
+  if (editing) { const cell = e.target.closest('.cell'); if (cell) { sel = +cell.dataset.i; render(); } return; }
+  const rect = e.target.closest('.rect');
+  if (rect) applyMove(shown[+rect.dataset.k]);
 };
-$('next').onclick = () => go(step + 1);
-$('prev').onclick = () => go(step - 1);
-$('first').onclick = () => go(0);
-$('auto').onclick = toggleAuto;
-$('slider').oninput = e => go(+e.target.value);
-$('speed').onchange = () => { if (autoTimer) { stopAuto(); toggleAuto(); } };
 
 document.addEventListener('keydown', e => {
   if (e.target.matches('input[type=number],select')) return;
-  if (editing) {
-    if (sel < 0) return;
-    if (/^[0-9]$/.test(e.key)) { grid[sel] = +e.key; flags[sel] = 0; sel = Math.min(R * C - 1, sel + 1); render(); e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { sel = Math.min(R * C - 1, sel + 1); render(); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
-    else if (e.key === 'ArrowDown') { sel = Math.min(R * C - 1, sel + C); render(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - C); render(); e.preventDefault(); }
-    else if (e.key === 'Enter') toggleEdit();
-    return;
-  }
-  if (e.key === 'ArrowRight' || e.key === ' ') { go(step + 1); e.preventDefault(); }
-  else if (e.key === 'ArrowLeft') { go(step - 1); e.preventDefault(); }
-  else if (e.key === 'Home') go(0);
+  if (!editing) { if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('undo').click(); return; }
+  if (sel < 0) return;
+  if (/^[0-9]$/.test(e.key)) { grid[sel] = +e.key; flags[sel] = 0; sel = Math.min(R * C - 1, sel + 1); render(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') { sel = Math.min(R * C - 1, sel + 1); render(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { sel = Math.min(R * C - 1, sel + C); render(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - C); render(); e.preventDefault(); }
+  else if (e.key === 'Enter') toggleEdit();
 });
 
 window.loadBlob = loadBlob;
