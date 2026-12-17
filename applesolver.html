@@ -63,6 +63,11 @@
     font-size:12px;line-height:1.2;padding:0 6px;border-radius:9px 0 9px 0}
   .r1{--rc:#e60012} .r2{--rc:#1f5fe0} .r3{--rc:#12924a} .rn{--rc:#6b6257}
   .rect.r1{border-width:5px} .rect.rn{border-style:dashed;border-width:3px}
+  .rr0{--rc:#8a3fd1} .rr1{--rc:#c2410c} .rr2{--rc:#0e7c86}
+  .rect.rr{border-style:dotted;border-width:4px;cursor:default;background:none}
+  .rect.rr:hover{background:none}
+  .rect.rr .tag{left:auto;top:auto;right:-4px;bottom:-4px;border-radius:9px 0 9px 0}
+  #rankList li.sep{border:none;background:none;flex-basis:100%;text-align:center;font-size:13px;color:var(--sub);padding:4px 0 0}
   #rankList{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   #rankList li{border:2px solid var(--rc);border-radius:10px;padding:4px 12px;font-size:15px;font-weight:600;background:#fff}
   #rankList b{color:var(--rc);margin-right:6px}
@@ -88,10 +93,11 @@
       <select id="topn">
         <option value="3" selected>3순위까지</option>
         <option value="5">5순위까지</option>
+        <option value="10">10순위까지</option>
         <option value="99">전부</option>
       </select>
     </div>
-    <p class="hint">순위는 한 번에 묶는 숫자 개수가 많은 순서입니다. 서로 겹치지 않는 조합만 골라서, 표시된 것은 순서대로 모두 지울 수 있습니다.</p>
+    <p class="hint">순위는 한 번에 묶는 숫자 개수가 많은 순서입니다. 번호 순서대로 지우면 됩니다. 점선(보라·주황·청록)은 앞 순위를 다 지운 뒤에 새로 생기는 조합입니다.</p>
     <div class="row">
       <button id="undo" disabled>되돌리기</button>
       <button id="editBtn" disabled>숫자 수정</button>
@@ -338,6 +344,22 @@ function rankMoves(g) {
   return { all: all.length, picked };
 }
 
+// 표시된 것을 다 지운 뒤 새로 생기는 조합까지 차례로 이어 붙인다
+function fullPlan(g0) {
+  const g = g0.slice(), seq = [];
+  let first = 0;
+  for (let round = 1; round < 200; round++) {
+    const res = rankMoves(g);
+    if (round === 1) first = res.all;
+    if (!res.picked.length) break;
+    for (const m of res.picked) {
+      m.round = round; seq.push(m);
+      for (let r = m.r1; r <= m.r2; r++) for (let c = m.c1; c <= m.c2; c++) g[r * C + c] = 0;
+    }
+  }
+  return { all: first, picked: seq, left: g.filter(v => v > 0).length };
+}
+
 function render() {
   const board = $('board'), cells = $('cells');
   board.style.setProperty('--cols', C);
@@ -357,25 +379,34 @@ function render() {
   shown = [];
   if (editing || !R) { $('rankList').innerHTML = ''; return; }
 
-  const res = rankMoves(grid), topn = +$('topn').value;
+  const res = fullPlan(grid), topn = +$('topn').value;
   shown = res.picked.slice(0, topn);
   let rects = '', list = '';
   for (let k = shown.length - 1; k >= 0; k--) {
-    const m = shown[k], cls = k < 3 ? 'r' + (k + 1) : 'rn';
-    rects += `<div class="rect ${cls}" data-k="${k}" title="누르면 지운 것으로 칩니다" style="left:${m.c1 / C * 100}%;top:${m.r1 / R * 100}%;width:${(m.c2 - m.c1 + 1) / C * 100}%;height:${(m.r2 - m.r1 + 1) / R * 100}%"><span class="tag">${k + 1}</span></div>`;
+    const m = shown[k], cls = rankCls(m, k), ins = m.round > 1 ? 5 : 0;
+    rects += `<div class="rect ${cls}" data-k="${k}" title="${m.round > 1 ? '앞 순위를 지운 뒤에 묶을 수 있습니다' : '누르면 지운 것으로 칩니다'}" style="left:calc(${m.c1 / C * 100}% + ${ins}px);top:calc(${m.r1 / R * 100}% + ${ins}px);width:calc(${(m.c2 - m.c1 + 1) / C * 100}% - ${ins * 2}px);height:calc(${(m.r2 - m.r1 + 1) / R * 100}% - ${ins * 2}px)"><span class="tag">${k + 1}</span></div>`;
   }
-  shown.forEach((m, k) => { list += `<li class="${k < 3 ? 'r' + (k + 1) : 'rn'}"><b>${k + 1}순위</b> ${m.vals.join(' + ')} <small>${m.n}개</small></li>`; });
+  shown.forEach((m, k) => {
+    if (m.round > 1 && shown[k - 1].round !== m.round) list += `<li class="sep">▼ ${k}순위까지 지운 뒤 새로 생기는 조합</li>`;
+    list += `<li class="${rankCls(m, k)}"><b>${k + 1}순위</b> ${m.vals.join(' + ')} <small>${m.n}개</small></li>`;
+  });
   board.insertAdjacentHTML('beforeend', rects);
   $('rankList').innerHTML = list;
   const left = grid.filter(v => v > 0).length;
   const unsure = flags.filter(Boolean).length;
   const note = unsure ? ` <span style="color:#9a6400">· 확실하지 않은 칸 ${unsure}개(숫자 수정에서 노란 테두리)</span>` : '';
   setStatus(res.all
-    ? `${R}×${C} 판, 남은 사과 ${left}개 — 지금 묶을 수 있는 조합 <b>${res.all}가지</b>` + note
+    ? `${R}×${C} 판, 남은 사과 ${left}개 — 지금 묶을 수 있는 조합 <b>${res.all}가지</b>, 순위대로 다 지우면 <b>${left - res.left}칸</b>(${res.picked.length}번)` + note
     : `${R}×${C} 판, 남은 사과 ${left}개 — 더 묶을 수 있는 조합이 없습니다.` + note);
 }
 
+function rankCls(m, k) {
+  if (m.round > 1) return 'rr rr' + ((m.round - 2) % 3);
+  return k < 3 ? 'r' + (k + 1) : 'rn';
+}
+
 function applyMove(m) {
+  if (m.round > 1) return;
   history.push(grid.slice());
   for (let r = m.r1; r <= m.r2; r++) for (let c = m.c1; c <= m.c2; c++) grid[r * C + c] = 0;
   render();
